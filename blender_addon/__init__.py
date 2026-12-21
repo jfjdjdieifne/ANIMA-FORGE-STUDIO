@@ -1,15 +1,17 @@
 bl_info = {
     "name": "ANIMA FORGE Studio",
     "author": "ANIMA FORGE",
-    "version": (0, 1, 0),
+    "version": (0, 2, 0),
     "blender": (3, 6, 0),
     "location": "View3D > Sidebar > ANIMA",
-    "description": "Anime character animation studio bootstrap and validation tools",
+    "description": "Anime character animation studio and deterministic AI scene-plan runner",
     "category": "Animation",
 }
 
 import bpy
 from bpy.types import Operator, Panel
+from bpy.props import StringProperty
+from bpy_extras.io_utils import ImportHelper
 
 
 class ANIMA_OT_runtime_report(Operator):
@@ -31,6 +33,26 @@ class ANIMA_OT_runtime_report(Operator):
         return {'FINISHED'}
 
 
+class ANIMA_OT_execute_plan(Operator, ImportHelper):
+    bl_idname = "anima.execute_plan"
+    bl_label = "Run AI Scene Plan"
+    bl_description = "Execute a validated ANIMA FORGE JSON scene plan"
+    filename_ext = ".json"
+    filter_glob: StringProperty(default="*.json", options={'HIDDEN'})
+
+    def execute(self, context):
+        try:
+            from anima_core.command_api import execute_plan_file
+            result = execute_plan_file(self.filepath)
+            self.report({'INFO'}, f"Plan complete: {len(result['completed_commands'])} commands")
+            print("[ANIMA FORGE] Scene plan result:", result)
+            return {'FINISHED'}
+        except Exception as exc:
+            self.report({'ERROR'}, f"Scene plan failed: {exc}")
+            print("[ANIMA FORGE] Scene plan error:", repr(exc))
+            return {'CANCELLED'}
+
+
 class ANIMA_PT_main(Panel):
     bl_label = "ANIMA FORGE"
     bl_idname = "ANIMA_PT_main"
@@ -42,8 +64,9 @@ class ANIMA_PT_main(Panel):
         layout = self.layout
         scene = context.scene
         col = layout.column(align=True)
-        col.label(text="Studio Bootstrap v0.1")
+        col.label(text="Studio Bootstrap v0.2")
         col.operator("anima.runtime_report", icon='INFO')
+        col.operator("anima.execute_plan", icon='PLAY')
         layout.separator()
         layout.label(text="Scene Setup")
         layout.prop(scene, "frame_start")
@@ -51,12 +74,13 @@ class ANIMA_PT_main(Panel):
         layout.prop(scene.render, "fps")
         layout.separator()
         layout.label(text="Character assets: not installed", icon='ERROR')
-        layout.label(text="Rigging and AI control: upcoming")
-        layout.label(text="No placeholder rig is presented as production-ready.")
+        layout.label(text="Rig controls require approved character rigs")
+        layout.label(text="AI plans use an allow-listed command API")
 
 
 classes = (
     ANIMA_OT_runtime_report,
+    ANIMA_OT_execute_plan,
     ANIMA_PT_main,
 )
 
