@@ -9,6 +9,15 @@ bl_info = {
 }
 
 import bpy
+import sys
+from pathlib import Path
+
+# Make the repository's sibling packages (anima_core/) importable when this
+# add-on is installed from a cloned repository folder.
+_REPO_ROOT = str(Path(__file__).resolve().parents[1])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 from bpy.types import Operator, Panel
 from bpy.props import StringProperty
 from bpy_extras.io_utils import ImportHelper
