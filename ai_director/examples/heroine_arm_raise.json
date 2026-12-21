@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "heroine_arm_raise_test",
+  "description": "A rig-level test plan. Requires an approved heroine armature with the named control bones; it does not create or substitute a character.",
+  "commands": [
+    { "action": "set_frame_range", "args": { "start": 1, "end": 24 } },
+    { "action": "set_render", "args": { "fps": 24, "resolution": [1280, 720], "engine": "BLENDER_EEVEE_NEXT" } },
+    { "action": "set_bone_pose", "args": { "armature": "ANIMA_HEROINE_RIG", "bone": "hand_ik.R", "location": [0.18, -0.05, 0.22] } },
+    { "action": "keyframe_bone", "args": { "armature": "ANIMA_HEROINE_RIG", "bone": "hand_ik.R", "frame": 1 } },
+    { "action": "set_bone_pose", "args": { "armature": "ANIMA_HEROINE_RIG", "bone": "hand_ik.R", "location": [0.18, -0.05, 0.82] } },
+    { "action": "keyframe_bone", "args": { "armature": "ANIMA_HEROINE_RIG", "bone": "hand_ik.R", "frame": 24 } }
+  ]
+}
