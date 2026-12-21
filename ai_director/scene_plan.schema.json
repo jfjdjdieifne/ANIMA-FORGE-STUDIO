@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anima-forge.local/schemas/scene-plan-1.0.json",
+  "title": "ANIMA FORGE Scene Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scene_id", "commands"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "scene_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 4000 },
+    "commands": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "args"],
+        "properties": {
+          "action": {
+            "enum": [
+              "set_frame_range",
+              "set_bone_pose",
+              "keyframe_bone",
+              "set_render",
+              "save_project",
+              "render_animation"
+            ]
+          },
+          "args": { "type": "object" }
+        }
+      }
+    }
+  }
+}
